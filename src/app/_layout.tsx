@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { useColorScheme, View } from 'react-native';
 
 import { Toaster } from '@/components/toast';
+import '@/lib/offline'; // registers the queued-change handlers before the saved cache is restored
 import { CACHE_MAX_AGE, CACHE_VERSION, dehydrateOptions, persister, queryClient } from '@/lib/query';
 import { supabase } from '@/lib/supabase';
 import { navTheme, themeVars, useColors } from '@/lib/theme';
@@ -59,7 +60,9 @@ function Routes({ session }: { session: Session | null }) {
         maxAge: CACHE_MAX_AGE,
         buster: `${CACHE_VERSION}:${session?.user.id ?? 'signed-out'}`,
         dehydrateOptions,
-      }}>
+      }}
+      // Changes queued offline before a restart are sent once the saved cache is back.
+      onSuccess={() => queryClient.resumePausedMutations()}>
       <Stack screenOptions={{ headerShown: false }}>
         {/* Public: the read-only share link works signed in or out. */}
         <Stack.Screen name="share/[token]" />

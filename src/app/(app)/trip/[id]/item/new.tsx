@@ -2,14 +2,14 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { ScrollView } from 'react-native';
 
-import { createItem, type ItemInput } from '@/api/items';
+import type { ItemInput } from '@/api/items';
 import { listPeople, personName } from '@/api/members';
 import { getTripPlan } from '@/api/trips';
 import { ItemForm } from '@/components/item-form';
 import { ScreenState } from '@/components/screen-state';
 import { toast } from '@/components/toast';
 import { goBackOr } from '@/lib/nav';
-import { queryClient } from '@/lib/query';
+import { QUEUED_MESSAGE, saveNewItem } from '@/lib/offline';
 
 export default function NewItem() {
   const { id, dayId } = useLocalSearchParams<{ id: string; dayId: string }>();
@@ -22,10 +22,10 @@ export default function NewItem() {
   if (!day) return <ScreenState error={new Error('This day is no longer part of the trip.')} />;
 
   async function save(input: ItemInput) {
-    await createItem(dayId, day!.items.length, input); // new items go to the end of the day
-    await queryClient.invalidateQueries({ queryKey: ['trips'] }); // also refreshes Budget and Dashboard costs
+    // New items go to the end of the day. Saving also refreshes Budget and Dashboard costs.
+    const r = await saveNewItem(id, { dayId, position: day!.items.length, input });
     goBackOr({ pathname: '/trip/[id]', params: { id } });
-    toast('Added to the plan.');
+    toast(r === 'saved' ? 'Added to the plan.' : QUEUED_MESSAGE);
   }
 
   return (

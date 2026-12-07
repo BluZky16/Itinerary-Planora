@@ -18,6 +18,7 @@ import { toast } from '@/components/toast';
 import { dayTotal, formatCost, formatDay, formatRange, formatTime, moveInPlan, tripTotal } from '@/lib/plan';
 import { errorMessage } from '@/lib/errors';
 import { exportTripPdf } from '@/lib/export-pdf';
+import { isLocal } from '@/lib/offline';
 import { queryClient } from '@/lib/query';
 import { useUser } from '@/lib/session';
 
@@ -168,6 +169,7 @@ type ItemProps = { tripId: string; item: Item; currency: string | null; onUp?: (
 
 function ItemRow({ tripId, item, currency, onUp, onDown }: ItemProps) {
   const time = [formatTime(item.start_time), formatTime(item.end_time)].filter(Boolean).join('–');
+  const pending = isLocal(item.id); // added offline, not synced yet
   const where = item.type === 'transport'
     ? [item.from_place, item.to_place].filter(Boolean).join(' → ')
     : item.place_name;
@@ -175,7 +177,8 @@ function ItemRow({ tripId, item, currency, onUp, onDown }: ItemProps) {
     <View className="flex-row items-stretch gap-2 rounded-3xl border border-base-300 bg-base-100 p-3">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Edit ${item.title}`}
+        accessibilityLabel={pending ? `${item.title}, waiting to sync` : `Edit ${item.title}`}
+        disabled={pending}
         onPress={() => router.push({ pathname: '/trip/[id]/item/[itemId]', params: { id: tripId, itemId: item.id } })}
         className="flex-1 gap-1">
         <View className="flex-row items-center gap-2">
@@ -183,6 +186,7 @@ function ItemRow({ tripId, item, currency, onUp, onDown }: ItemProps) {
           <Text className="rounded-full bg-base-300 px-2 text-xs text-base-content">{TYPE_LABELS[item.type]}</Text>
         </View>
         <Text className="text-base font-semibold text-base-content">{item.title}</Text>
+        {pending ? <Text className="text-xs text-base-content opacity-70">Waiting to sync</Text> : null}
         {where ? <Text className="text-sm text-base-content opacity-70">{where}</Text> : null}
         {item.cost != null || item.paid != null ? (
           <Text className="text-sm text-base-content">
@@ -193,7 +197,7 @@ function ItemRow({ tripId, item, currency, onUp, onDown }: ItemProps) {
         ) : null}
       </Pressable>
       {/* A lone item has nowhere to move within its day; moving to another day is in its edit form. */}
-      {onUp || onDown ? (
+      {!pending && (onUp || onDown) ? (
         <View className="justify-between gap-1">
           <MoveButton label={`Move ${item.title} up`} symbol="↑" onPress={onUp} />
           <MoveButton label={`Move ${item.title} down`} symbol="↓" onPress={onDown} />

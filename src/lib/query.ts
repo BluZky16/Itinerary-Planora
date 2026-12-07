@@ -11,7 +11,7 @@ export const CACHE_VERSION = 'v4';
 
 export const queryClient = new QueryClient({ defaultOptions: { queries: { gcTime: CACHE_MAX_AGE } } });
 
-// Saves the query cache to AsyncStorage (localStorage on web). Only reads are cached: no offline editing.
+// Saves the query cache to AsyncStorage (localStorage on web), plus item changes queued offline (src/lib/offline.ts).
 export const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: 'itinerary-query-cache' });
 
 // Never save the public share page: a revoked link must not keep opening from a viewer's saved copy.

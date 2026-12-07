@@ -1,11 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
+import { onlineManager, useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
-import { deleteItem, getItem, moveItem, updateItem, type ItemInput } from '@/api/items';
+import { getItem, moveItem, type Item, type ItemInput } from '@/api/items';
 import { listPeople, personName } from '@/api/members';
-import { getTripPlan } from '@/api/trips';
+import { getTripPlan, type TripPlan } from '@/api/trips';
 import { Button } from '@/components/button';
 import { ItemForm } from '@/components/item-form';
 import { ScreenState } from '@/components/screen-state';
@@ -13,11 +13,18 @@ import { toast } from '@/components/toast';
 import { errorMessage } from '@/lib/errors';
 import { goBackOr } from '@/lib/nav';
 import { formatDay } from '@/lib/plan';
+import { QUEUED_MESSAGE, removeItem, saveItem } from '@/lib/offline';
 import { queryClient } from '@/lib/query';
 
 export default function EditItem() {
   const { id, itemId } = useLocalSearchParams<{ id: string; itemId: string }>();
-  const item = useQuery({ queryKey: ['trips', id, 'items', itemId], queryFn: () => getItem(itemId) });
+  const item = useQuery({
+    queryKey: ['trips', id, 'items', itemId],
+    queryFn: () => getItem(itemId),
+    // Offline, an item never opened before still comes from the saved plan.
+    initialData: (): Item | undefined =>
+      queryClient.getQueryData<TripPlan>(['trips', id, 'plan'])?.days.flatMap((d) => d.items).find((i) => i.id === itemId),
+  });
   const plan = useQuery({ queryKey: ['trips', id, 'plan'], queryFn: () => getTripPlan(id) });
   const people = useQuery({ queryKey: ['trips', id, 'people'], queryFn: () => listPeople(id) });
   const payers = people.data?.map((p) => ({ value: p.user_id, label: personName(p) }));
@@ -30,17 +37,21 @@ export default function EditItem() {
     return <ScreenState error={error} onRetry={() => (item.error ? item.refetch() : plan.refetch())} />;
   }
   const days = plan.data.days;
-  const done = async (message: string) => {
-    await queryClient.invalidateQueries({ queryKey: ['trips'] }); // also refreshes Budget and Dashboard costs
+  const done = (r: 'saved' | 'queued', message: string) => {
     goBackOr({ pathname: '/trip/[id]', params: { id } });
-    toast(message);
+    toast(r === 'saved' ? message : QUEUED_MESSAGE);
   };
 
   async function save(input: ItemInput, dayId?: string) {
-    await updateItem(itemId, input);
     const target = days.find((d) => d.id === dayId);
-    if (target && target.id !== item.data!.day_id) await moveItem(itemId, target.id, target.items.length);
-    await done('Changes saved.');
+    const moving = target && target.id !== item.data!.day_id;
+    if (moving && !onlineManager.isOnline()) throw new Error('Moving to another day needs a connection.');
+    const r = await saveItem(id, { id: itemId, input });
+    if (moving) {
+      await moveItem(itemId, target.id, target.items.length);
+      await queryClient.invalidateQueries({ queryKey: ['trips'] });
+    }
+    done(r, 'Changes saved.');
   }
 
   async function remove() {
@@ -48,9 +59,9 @@ export default function EditItem() {
     setDeleting(true);
     setDeleteError('');
     try {
-      await deleteItem(itemId);
+      const r = await removeItem(id, itemId);
       queryClient.removeQueries({ queryKey: ['trips', id, 'items', itemId] });
-      await done('Item deleted.');
+      done(r, 'Item deleted.');
     } catch (e) {
       setDeleteError(errorMessage(e, 'Could not delete.'));
       setDeleting(false);

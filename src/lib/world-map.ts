@@ -1,5 +1,7 @@
 // Generated from Natural Earth 1:110m countries (public domain), Miller projection.
 // Each country: ISO alpha-2 code, SVG path, box [x, y, w, h] of its largest landmass.
+import type { MarkStatus } from '@/api/country-marks';
+
 export const WORLD_SIZE = { width: 1000, height: 492.9 };
 
 export const WORLD: [code: string, path: string, box: [number, number, number, number]][] = [
@@ -178,3 +180,23 @@ export const WORLD: [code: string, path: string, box: [number, number, number, n
   ['ZM', 'M585.4,341.8L586.5,342.5L587.7,343L589.4,343.4L591,344.3L592.3,345.5L593,347.9L592.5,348.7L592,351L592.5,353.3L591.6,354.3L590.8,356.9L592.3,357.6L583.8,360L584.1,362L582,362.4L580.4,363.5L580.1,364.5L579.1,364.7L576.7,367.1L575.1,368.9L574.2,369L573.3,368.7L570.2,368.3L569.7,368.1L569.7,367.9L568.6,367.3L566.8,367.1L564.5,367.7L562.7,365.9L560.8,363.6L560.9,354.6L566.7,354.6L566.5,353.7L566.9,352.6L566.4,351.3L566.7,349.9L566.4,349L567.4,349.1L567.5,350L568.8,349.9L570.6,350.2L571.5,351.5L573.8,351.8L575.5,351L576.1,352.4L578.2,352.8L579.2,354L580.4,355.6L582.5,355.6L582.3,352.6L581.5,353.1L579.6,352L578.8,351.5L579.2,348.7L579.6,345.3L579,344.1L579.8,342.3L580.6,342L584.3,341.5L585.4,341.8Z', [560.8, 341.5, 32.2, 27.5]],
   ['ZW', 'M586.6,381.4L585.2,381.1L584.2,381.5L582.9,381L581.8,380.9L580,379.6L577.8,379.2L577,377.3L577,376.3L575.8,376L572.7,372.8L571.8,371.2L571.2,370.6L570.2,368.3L573.3,368.7L574.2,369L575.1,368.9L576.7,367.1L579.1,364.7L580.1,364.5L580.4,363.5L582,362.4L584.1,362L584.3,363L586.6,363L587.9,363.6L588.5,364.3L589.8,364.5L591.2,365.4L591.2,369L590.7,371L590.6,373.2L591,374L590.7,375.7L590.3,376L589.6,378.1L586.6,381.4Z', [570.2, 362, 21, 19.5]],
 ];
+
+const { width: W, height: H } = WORLD_SIZE;
+
+// Zoom to the marked countries with some margin, or show the whole world when nothing is marked.
+export function fitView(marks: Map<string, MarkStatus>): [number, number, number, number] {
+  const boxes = WORLD.filter(([code]) => marks.has(code)).map(([, , box]) => box);
+  if (!boxes.length) return [0, 0, W, H];
+  const x0 = Math.min(...boxes.map((b) => b[0]));
+  const y0 = Math.min(...boxes.map((b) => b[1]));
+  const x1 = Math.max(...boxes.map((b) => b[0] + b[2]));
+  const y1 = Math.max(...boxes.map((b) => b[1] + b[3]));
+  // At least 260 wide and about 1.6:1, so one small country is not blown up to fill the card.
+  let w = Math.max(x1 - x0 + 60, 260);
+  let h = Math.max(y1 - y0 + 60, w / 1.6);
+  w = Math.min(Math.max(w, h * 1.6), W);
+  h = Math.min(h, H);
+  const x = Math.min(Math.max((x0 + x1) / 2 - w / 2, 0), W - w);
+  const y = Math.min(Math.max((y0 + y1) / 2 - h / 2, 0), H - h);
+  return [x, y, w, h];
+}

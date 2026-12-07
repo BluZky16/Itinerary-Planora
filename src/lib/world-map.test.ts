@@ -1,8 +1,6 @@
 /// <reference types="jest" />
 import type { MarkStatus } from '@/api/country-marks';
-import { WORLD_SIZE } from '@/lib/world-map';
-
-import { fitView } from './world-map.web';
+import { fitView, WORLD_SIZE } from '@/lib/world-map';
 
 test('fitView shows the whole world when nothing is marked', () => {
   expect(fitView(new Map())).toEqual([0, 0, WORLD_SIZE.width, WORLD_SIZE.height]);

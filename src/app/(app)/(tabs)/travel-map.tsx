@@ -6,6 +6,7 @@ import { listCountryMarks, setCountryMark, type CountryMark, type MarkStatus } f
 import { Chips } from '@/components/chips';
 import { Input } from '@/components/input';
 import { ScreenState } from '@/components/screen-state';
+import { WorldMap } from '@/components/world-map';
 import { queryClient } from '@/lib/query';
 import { filterCountries } from '@/lib/countries';
 
@@ -52,6 +53,7 @@ export default function TravelMap() {
           <Text className="text-base text-base-content">
             {visited} visited · {marks.data.length - visited} on wishlist
           </Text>
+          <WorldMap marks={status} className="h-72" />
           <Input label="Search countries" value={search} onChangeText={setSearch} placeholder="Japan" />
           <Chips label="Show" options={SHOW} value={show} onChange={setShow} />
           {mark.error ? <Text className="text-sm text-error">Could not save: {mark.error.message}</Text> : null}

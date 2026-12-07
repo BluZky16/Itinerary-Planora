@@ -1,6 +1,7 @@
-import { createItem } from '@/api/items';
-import { createTrip, deleteTrip, getTripPlan, type Trip } from '@/api/trips';
-import { validatePlan, type AiPlan } from '@/lib/ai-plan';
+import { createItem, deleteItem, moveItem, updateItem } from '@/api/items';
+import { createTrip, deleteTrip, getTripPlan, type Trip, type TripPlan } from '@/api/trips';
+import type { EditSteps } from '@/lib/ai-edit';
+import { validateEdit, validateParsed, validatePlan, type AiItem, type AiPlan } from '@/lib/ai-plan';
 import { localToday } from '@/lib/plan';
 import { supabase } from '@/lib/supabase';
 
@@ -17,16 +18,19 @@ async function functionError(e: { message: string; context?: unknown }): Promise
   return new Error(message || 'The assistant is not reachable right now.');
 }
 
+const toMessages = (history: ChatMessage[]) =>
+  history.slice(-MAX_HISTORY).map((m) => ({
+    role: m.role,
+    text: m.rawPlan ? `${m.text}\nProposed plan: ${JSON.stringify(m.rawPlan)}` : m.text,
+  }));
+
 // One chat turn. Sends the last messages (an earlier plan goes along as JSON, so "make it cheaper" works)
 // and only the title, destination and dates of your trips. The plan in the reply is validated here.
 export async function sendChat(history: ChatMessage[], trips: Trip[]): Promise<ChatReply> {
   const { data, error } = await supabase.functions.invoke('chat', {
     body: {
       today: localToday(), // the function runs in UTC: late at night "tomorrow" would be off by a day
-      messages: history.slice(-MAX_HISTORY).map((m) => ({
-        role: m.role,
-        text: m.rawPlan ? `${m.text}\nProposed plan: ${JSON.stringify(m.rawPlan)}` : m.text,
-      })),
+      messages: toMessages(history),
       trips: trips.slice(-MAX_TRIPS).map((t) => ({ title: t.title, destination: t.destination, start_date: t.start_date, end_date: t.end_date })),
     },
   });
@@ -54,4 +58,69 @@ export async function createFromPlan({ trip, items }: AiPlan): Promise<Trip> {
     throw e;
   }
   return created;
+}
+
+const tripBasics = (t: TripPlan) => ({
+  title: t.title, destination: t.destination, start_date: t.start_date, end_date: t.end_date, currency: t.currency, budget: t.budget,
+});
+
+export type EditReply = { reply: string; rawPlan: unknown; items: AiItem[] | null; planError: string | null };
+
+// One chat turn about an existing trip. Sends the trip and its items (not what was paid, or by whom).
+export async function sendEditChat(history: ChatMessage[], trip: TripPlan): Promise<EditReply> {
+  const { data, error } = await supabase.functions.invoke('chat', {
+    body: {
+      mode: 'edit',
+      today: localToday(),
+      messages: toMessages(history),
+      trip: {
+        ...tripBasics(trip),
+        items: trip.days.flatMap((d, n) =>
+          d.items.map((i) => ({
+            id: i.id, day: n + 1, type: i.type, title: i.title, place_name: i.place_name, from_place: i.from_place, to_place: i.to_place,
+            start_time: i.start_time?.slice(0, 5) ?? null, end_time: i.end_time?.slice(0, 5) ?? null, cost: i.cost, notes: i.notes,
+          })),
+        ),
+      },
+    },
+  });
+  if (error) throw await functionError(error);
+  if (!data || typeof data !== 'object' || typeof data.reply !== 'string') throw new Error('The assistant sent an unexpected reply.');
+  const rawPlan: unknown = data.plan ?? null;
+  if (rawPlan === null) return { reply: data.reply, rawPlan, items: null, planError: null };
+  const result = validateEdit(rawPlan, { ...trip, itemIds: trip.days.flatMap((d) => d.items.map((i) => i.id)) });
+  return 'items' in result
+    ? { reply: data.reply, rawPlan, items: result.items, planError: null }
+    : { reply: data.reply, rawPlan: null, items: null, planError: result.error };
+}
+
+// Pasted ticket or booking text to items on the trip's days. One request; nothing is saved here.
+export async function parseTicket(text: string, trip: TripPlan): Promise<{ reply: string; items: AiItem[] }> {
+  const { data, error } = await supabase.functions.invoke('chat', { body: { mode: 'parse', text, trip: tripBasics(trip) } });
+  if (error) throw await functionError(error);
+  if (!data || typeof data !== 'object' || typeof data.reply !== 'string') throw new Error('The assistant sent an unexpected reply.');
+  const result = validateParsed(data.items ?? [], trip);
+  if ('error' in result) throw new Error(`I could not use that: ${result.error}`);
+  return { reply: data.reply, items: result.items };
+}
+
+// Adds items at the end of their days, in order.
+export async function addItems(trip: TripPlan, items: AiItem[]): Promise<void> {
+  const next = trip.days.map((d) => d.items.length);
+  for (const { day, input } of items) await createItem(trip.days[day - 1].id, next[day - 1]++, input);
+}
+
+// shortcut: steps run one by one, not in one transaction, so a failure part-way leaves some changes saved
+// (the error says so); move this into a database function if that turns out to matter.
+export async function applyEdit(steps: EditSteps): Promise<void> {
+  for (const r of steps.remove) await deleteItem(r.id);
+  for (const u of steps.update) {
+    await updateItem(u.id, u.input);
+    if (u.moveTo) await moveItem(u.id, u.moveTo, 10_000); // the database clamps this to the end of the day
+  }
+  const added = new Map<string, number>();
+  for (const c of steps.create) {
+    added.set(c.dayId, (added.get(c.dayId) ?? 0) + 1);
+    await createItem(c.dayId, 10_000 + added.get(c.dayId)!, c.input); // after the others; the next move renumbers
+  }
 }

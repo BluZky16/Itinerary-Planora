@@ -101,6 +101,8 @@ export default function TripDetail() {
         <DaySection key={day.id} tripId={id} day={day} number={n + 1} currency={t.currency} onMove={move.mutate} />
       ))}
 
+      <Button title="Add from a ticket" variant="ghost" onPress={() => router.push({ pathname: '/trip/[id]/import', params: { id } })} />
+      <Button title="Change with AI" variant="ghost" onPress={() => router.push({ pathname: '/trip/[id]/assistant', params: { id } })} />
       <Button
         title="Export PDF"
         variant="ghost"

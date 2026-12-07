@@ -26,6 +26,8 @@ export default function AppLayout() {
       <Stack.Screen name="trip/new" options={{ title: 'Create trip' }} />
       <Stack.Screen name="trip/[id]/index" options={{ title: 'Trip' }} />
       <Stack.Screen name="trip/[id]/edit" options={{ title: 'Edit trip' }} />
+      <Stack.Screen name="trip/[id]/import" options={{ title: 'Add from a ticket' }} />
+      <Stack.Screen name="trip/[id]/assistant" options={{ title: 'Change with AI' }} />
       <Stack.Screen name="trip/[id]/item/new" options={{ title: 'Add to plan' }} />
       <Stack.Screen name="trip/[id]/item/[itemId]" options={{ title: 'Edit plan item' }} />
     </Stack>

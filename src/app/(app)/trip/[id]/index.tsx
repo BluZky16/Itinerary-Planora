@@ -13,6 +13,7 @@ import { SharePanel } from '@/components/share-panel';
 import { toast } from '@/components/toast';
 import { dayTotal, formatCost, formatDay, formatRange, formatTime, moveInPlan, tripTotal } from '@/lib/plan';
 import { errorMessage } from '@/lib/errors';
+import { exportTripPdf } from '@/lib/export-pdf';
 import { queryClient } from '@/lib/query';
 
 type Move = { itemId: string; dayId: string; index: number };
@@ -92,6 +93,11 @@ export default function TripDetail() {
         <DaySection key={day.id} tripId={id} day={day} number={n + 1} currency={t.currency} onMove={move.mutate} />
       ))}
 
+      <Button
+        title="Export PDF"
+        variant="ghost"
+        onPress={() => exportTripPdf(t).catch((e) => toast(errorMessage(e, 'Could not export the PDF.')))}
+      />
       <SharePanel tripId={id} token={t.share_token} />
       {deleteError ? <Text className="text-sm text-error">{deleteError}</Text> : null}
       <Button

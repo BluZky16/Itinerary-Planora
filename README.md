@@ -230,7 +230,9 @@ npx -y eas-cli@latest deploy:alias --prod --id <deployment-id> --non-interactive
    Google Play accounts).
 3. **Places, maps and Explore** (parked): Google Places through a Supabase Edge Function, place autocomplete in the
    item form, trip map, "open in Google Maps", Explore with "save to trip".
-4. Later ideas are listed in `SPEC.md` (v2): collaborators, expense split, offline editing, attachments, and more.
+4. v2 (see `SPEC.md`): done are the paid amount, world map, PDF export, collaborators, expense split, packing list,
+   file attachments, AI ticket reading and AI edits, and offline editing on web. Still open: offline editing on phones,
+   hotel prices (Amadeus Self-Service closed in July 2026), weather, Google login, Sign in with Apple.
 
 ## Security notes
 

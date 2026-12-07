@@ -1,10 +1,10 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { Input } from '@/components/input';
 import { toast } from '@/components/toast';
+import { goBackOr } from '@/lib/nav';
 import { passwordError, useAuthStep } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 
@@ -23,7 +23,7 @@ export default function SaveAccount() {
     const set = await supabase.auth.updateUser({ password });
     if (set.error) return set.error.message;
     toast('Account saved');
-    router.back();
+    goBackOr('/');
   }
 
   const sendCode = () =>

@@ -31,6 +31,7 @@ export function ItemForm({ initial, days, submitLabel, onSubmit }: Props) {
     to_place: initial?.to_place ?? '',
     notes: initial?.notes ?? '',
     cost: initial?.cost != null ? String(initial.cost) : '',
+    paid: initial?.paid != null ? String(initial.paid) : '',
   });
   const [dayId, setDayId] = useState(days?.initial);
   const [errors, setErrors] = useState<ItemFormErrors>({});
@@ -87,7 +88,14 @@ export function ItemForm({ initial, days, submitLabel, onSubmit }: Props) {
           <DateField label="End (optional)" mode="time" optional {...field('end_time')} />
         </View>
       </View>
-      <Input label="Cost (optional)" placeholder="150000" keyboardType="decimal-pad" {...field('cost')} />
+      <View className="flex-row gap-3">
+        <View className="flex-1">
+          <Input label="Cost (optional)" placeholder="150000" keyboardType="decimal-pad" {...field('cost')} />
+        </View>
+        <View className="flex-1">
+          <Input label="Paid (optional)" placeholder="0" keyboardType="decimal-pad" {...field('paid')} />
+        </View>
+      </View>
       <Input label="Notes (optional)" multiline textAlignVertical="top" style={{ minHeight: 80 }} {...field('notes')} />
       {days && dayId ? <Chips label="Day" options={days.options} value={dayId} onChange={setDayId} /> : null}
       {saveError ? <Text className="text-sm text-error">{saveError}</Text> : null}

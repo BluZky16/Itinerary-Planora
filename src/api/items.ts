@@ -23,13 +23,14 @@ export type Item = {
   from_place: string | null; // transport only
   to_place: string | null;
   notes: string | null;
-  cost: number | null;
+  cost: number | null; // planned
+  paid: number | null; // actually paid, same currency
 };
 
 export type ItemInput = Omit<Item, 'id' | 'day_id' | 'position'>;
 
 export const ITEM_COLUMNS =
-  'id, day_id, position, type, title, start_time, end_time, place_name, from_place, to_place, notes, cost';
+  'id, day_id, position, type, title, start_time, end_time, place_name, from_place, to_place, notes, cost, paid';
 
 export async function getItem(id: string): Promise<Item> {
   const { data, error } = await supabase.from('items').select(ITEM_COLUMNS).eq('id', id).single();

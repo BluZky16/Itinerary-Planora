@@ -18,9 +18,9 @@ test('valid plan is trimmed and items become item inputs', () => {
     plan: {
       trip: { title: 'Bali', destination: 'Bali, Indonesia', start_date: '2026-12-01', end_date: '2026-12-03', budget: 1000, currency: 'USD' },
       items: [
-        { day: 1, input: { type: 'lodging', title: 'Hotel Ubud', start_time: null, end_time: null, place_name: 'Hotel Ubud', from_place: null, to_place: null, notes: null, cost: 300 } },
-        { day: 2, input: { type: 'transport', title: 'Taxi', start_time: '09:30', end_time: null, place_name: null, from_place: 'Airport', to_place: 'Ubud', notes: null, cost: 12.5 } },
-        { day: 3, input: { type: 'restaurant', title: 'Dinner', start_time: null, end_time: null, place_name: null, from_place: null, to_place: null, notes: null, cost: null } },
+        { day: 1, input: { type: 'lodging', title: 'Hotel Ubud', start_time: null, end_time: null, place_name: 'Hotel Ubud', from_place: null, to_place: null, notes: null, cost: 300, paid: null } },
+        { day: 2, input: { type: 'transport', title: 'Taxi', start_time: '09:30', end_time: null, place_name: null, from_place: 'Airport', to_place: 'Ubud', notes: null, cost: 12.5, paid: null } },
+        { day: 3, input: { type: 'restaurant', title: 'Dinner', start_time: null, end_time: null, place_name: null, from_place: null, to_place: null, notes: null, cost: null, paid: null } },
       ],
     },
   });

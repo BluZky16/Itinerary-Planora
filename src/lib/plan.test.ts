@@ -4,8 +4,8 @@ import type { TripPlan } from '@/api/trips';
 
 import { costByType, dayTotal, formatCost, formatDay, formatRange, localToday, monthIndex, monthName, moveInPlan, totalsByCurrency, tripDays, tripTotal, upcomingTrip } from './plan';
 
-const item = (id: string, day_id: string, position: number, cost: number | null = null): Item => ({
-  id, day_id, position, cost, type: 'other', title: id,
+const item = (id: string, day_id: string, position: number, cost: number | null = null, paid: number | null = null): Item => ({
+  id, day_id, position, cost, paid, type: 'other', title: id,
   start_time: null, end_time: null, place_name: null, from_place: null, to_place: null, notes: null,
 });
 
@@ -34,6 +34,12 @@ test('moveInPlan leaves the original plan untouched', () => {
 test('totals skip items without a cost', () => {
   expect(dayTotal(plan.days[0])).toBe(12.5);
   expect(tripTotal(plan)).toBe(112.5);
+});
+
+test('paid total sums paid amounts only, rounded to cents', () => {
+  const p = { days: [{ items: [item('a', 'd', 0, 10, 0.1), item('b', 'd', 1, 5, 0.2), item('c', 'd', 2, 7)] }] };
+  expect(tripTotal(p, 'paid')).toBe(0.3);
+  expect(tripTotal(p)).toBe(22);
 });
 
 test('formatDay does not shift with time zone', () => {

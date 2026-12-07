@@ -47,7 +47,7 @@ Bottom tabs on phone; on wide web screens the same menus show as a sidebar. Crea
 
 ### v2 (out of scope for v1)
 
-Collaborators with edit rights, expense split, a separate "actually paid" amount per item, a shaded world map for Travel Map, offline editing, file attachments (tickets, PDFs), packing list, weather, an AI assistant that edits existing trips (the v1 assistant only creates new ones, see phase 8), ticket/email parsing with an LLM, hotel price/availability via booking APIs, PDF export, Google login (next up: web first with Supabase's Google provider; phones need redirect handling, likely `expo-auth-session`) / Sign in with Apple.
+Collaborators with edit rights, expense split, a separate "actually paid" amount per item (**done 2026-12-07**: `items.paid`, a "Paid" field next to Cost, "Paid" totals on Budget and the trip page; budget "remaining" still uses planned costs), a shaded world map for Travel Map, offline editing, file attachments (tickets, PDFs), packing list, weather, an AI assistant that edits existing trips (the v1 assistant only creates new ones, see phase 8), ticket/email parsing with an LLM, hotel price/availability via booking APIs, PDF export, Google login (next up: web first with Supabase's Google provider; phones need redirect handling, likely `expo-auth-session`) / Sign in with Apple.
 
 ### Smaller-option notes (decided to include unless changed)
 
@@ -94,6 +94,7 @@ items(id uuid pk, day_id uuid -> days on delete cascade, position int,
       place_id text null, place_name text null, lat double null, lng double null,
       from_place text null, to_place text null,   -- transport only
       notes text null, cost numeric null, currency text null,
+      paid numeric null check (paid >= 0),       -- v2: actually paid, trip currency
       created_at timestamptz)
 
 country_marks(user_id uuid -> profiles, country_code char(2),   -- ISO 3166-1 alpha-2; added in phase 5
@@ -198,7 +199,7 @@ Each phase ends with a check and a `/ponytail:ponytail-review`.
 - Visual look and feel (reference apps not chosen yet; mockups can be drafted before phase 3).
 - Web hosting provider (EAS Hosting vs Vercel).
 - Whether the share link ships in v1.
-- Planned vs actually-paid amounts: one cost field in v1; revisit if the Budget Planner feels too thin.
+- Planned vs actually-paid amounts: one cost field in v1; a separate `paid` amount was added in v2.
 - Travel Map as a shaded world map (v2) vs the country list (v1).
 
 ## 10. Accounts and keys needed

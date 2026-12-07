@@ -1,4 +1,5 @@
--- Phase 6 test. Run in the Supabase SQL editor after 20261104000000_share_link.sql.
+-- Phase 6 test. Run in the Supabase SQL editor after 20261104000000_share_link.sql (and again after later migrations;
+-- since 20261207000000_item_paid.sql it needs the items.paid column).
 -- Checks that only the owner can share, that the public function leaks nothing private,
 -- and that revoking works, then rolls everything back.
 -- Shows one row "share_link tests passed" on success; any failure raises an error.
@@ -22,8 +23,8 @@ declare
   shared jsonb;
 begin
   select id into d1 from public.days where date = '2026-12-01';
-  insert into public.items (day_id, position, type, title, notes, cost)
-    values (d1, 0, 'lodging', 'Hotel', 'secret booking code 123', 300);
+  insert into public.items (day_id, position, type, title, notes, cost, paid)
+    values (d1, 0, 'lodging', 'Hotel', 'secret booking code 123', 300, 444);
   insert into public.items (day_id, position, type, title)
     values (d1, 1, 'other', 'Walk');
 
@@ -40,6 +41,7 @@ begin
   assert shared->'days'->0->'items'->1->>'title' = 'Walk', 'items keep their order (2)';
   assert shared::text not like '%secret booking code%', 'notes must not be shared';
   assert shared::text not like '%300%', 'costs must not be shared';
+  assert shared::text not like '%444%', 'paid amounts must not be shared';
   assert shared::text not like '%999%', 'budget must not be shared';
 end $$;
 

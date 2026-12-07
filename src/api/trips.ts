@@ -17,10 +17,10 @@ export type TripInput = Omit<Trip, 'id' | 'share_token'>;
 const COLUMNS = 'id, title, destination, start_date, end_date, budget, currency, share_token';
 
 // Every trip with just the item types and costs, for the Budget and Dashboard screens.
-export type TripCosts = Trip & { days: { items: { type: ItemType; cost: number | null }[] }[] };
+export type TripCosts = Trip & { days: { items: { type: ItemType; cost: number | null; paid: number | null }[] }[] };
 
 export async function listTripCosts(): Promise<TripCosts[]> {
-  const { data, error } = await supabase.from('trips').select(`${COLUMNS}, days(items(type, cost))`).order('start_date');
+  const { data, error } = await supabase.from('trips').select(`${COLUMNS}, days(items(type, cost, paid))`).order('start_date');
   if (error) throw error;
   return data as TripCosts[];
 }

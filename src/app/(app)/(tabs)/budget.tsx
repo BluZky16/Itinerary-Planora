@@ -48,6 +48,7 @@ function TripBudget({ trip }: { trip: TripCosts }) {
       <Text className="font-display text-2xl text-primary">{trip.title}</Text>
       <Row label="Budget" value={trip.budget == null ? 'Not set (edit the trip)' : formatCost(trip.budget, trip.currency)} />
       <Row label="Planned" value={formatCost(planned, trip.currency)} />
+      <Row label="Paid" value={formatCost(tripTotal(trip, 'paid'), trip.currency)} />
       {remaining != null ? (
         <Row
           label={remaining < 0 ? 'Over budget' : 'Remaining'}

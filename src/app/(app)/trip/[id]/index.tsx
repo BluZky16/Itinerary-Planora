@@ -80,7 +80,10 @@ export default function TripDetail() {
         <Text className="text-sm text-base-content opacity-70">
           {formatRange(t.start_date, t.end_date)}
         </Text>
-        <Text className="text-base font-semibold text-base-content">Total cost: {formatCost(tripTotal(t), t.currency)}</Text>
+        <Text className="text-base font-semibold text-base-content">
+          Total cost: {formatCost(tripTotal(t), t.currency)}
+          {tripTotal(t, 'paid') ? ` · paid ${formatCost(tripTotal(t, 'paid'), t.currency)}` : ''}
+        </Text>
       </View>
 
       {move.error ? <Text className="text-sm text-error">Could not move: {move.error.message}</Text> : null}
@@ -157,7 +160,13 @@ function ItemRow({ tripId, item, currency, onUp, onDown }: ItemProps) {
         </View>
         <Text className="text-base font-semibold text-base-content">{item.title}</Text>
         {where ? <Text className="text-sm text-base-content opacity-70">{where}</Text> : null}
-        {item.cost != null ? <Text className="text-sm text-base-content">{formatCost(item.cost, currency)}</Text> : null}
+        {item.cost != null || item.paid != null ? (
+          <Text className="text-sm text-base-content">
+            {[item.cost != null && formatCost(item.cost, currency), item.paid != null && `paid ${formatCost(item.paid, currency)}`]
+              .filter(Boolean)
+              .join(' · ')}
+          </Text>
+        ) : null}
       </Pressable>
       {/* A lone item has nowhere to move within its day; moving to another day is in its edit form. */}
       {onUp || onDown ? (

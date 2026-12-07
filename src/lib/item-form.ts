@@ -10,6 +10,7 @@ export type ItemFormValues = {
   to_place: string;
   notes: string;
   cost: string;
+  paid: string;
 };
 export type ItemFormErrors = Partial<Record<keyof ItemFormValues, string>>;
 
@@ -23,12 +24,15 @@ export function parseItemForm(v: ItemFormValues): { errors: ItemFormErrors } | {
   const title = v.title.trim();
   const start = v.start_time.trim();
   const end = v.end_time.trim();
-  const cost = v.cost.trim().replace(/[\s,]/g, ''); // allow "150,000" and "150 000"
+  const money = (s: string) => s.trim().replace(/[\s,]/g, ''); // allow "150,000" and "150 000"
+  const cost = money(v.cost);
+  const paid = money(v.paid);
 
   if (!title) errors.title = 'Title is required.';
   if (start && !TIME.test(start)) errors.start_time = 'Use HH:MM, for example 09:30.';
   if (end && !TIME.test(end)) errors.end_time = 'Use HH:MM, for example 17:00.';
   if (cost && !COST.test(cost)) errors.cost = 'Use a number, for example 150000 or 12.50.';
+  if (paid && !COST.test(paid)) errors.paid = 'Use a number, for example 150000 or 12.50.';
 
   if (Object.keys(errors).length) return { errors };
 
@@ -44,6 +48,7 @@ export function parseItemForm(v: ItemFormValues): { errors: ItemFormErrors } | {
       to_place: transport ? orNull(v.to_place) : null,
       notes: orNull(v.notes),
       cost: cost ? Number(cost) : null,
+      paid: paid ? Number(paid) : null,
     },
   };
 }

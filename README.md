@@ -31,8 +31,8 @@ visited, and share a read-only link to a trip. One Expo (React Native) codebase 
 | **Accounts** | Email + password (when email confirmation is on, sign-up is confirmed with a 6-digit emailed code; password reset always is). **Guest mode**: start instantly with no account, then save it later with an email and password to keep the trips. |
 | **Dashboard** | Card layout: account, a 6-month trip calendar, the next upcoming trip, previous trips, and a world map with travel days, countries visited and trips planned. |
 | **My Itineraries** | List, create, edit and delete trips (title, destination, dates, optional budget and currency). |
-| **Day-by-day plan** | Days are created from the trip dates. Items (attraction, lodging, restaurant, transport, other) have time, place, notes and cost. Reorder within a day and move between days. |
-| **Budget** | Budget per trip: planned total, remaining, and a breakdown by item type. Costs in different currencies are never added together. |
+| **Day-by-day plan** | Days are created from the trip dates. Items (attraction, lodging, restaurant, transport, other) have time, place, notes, cost and the amount actually paid. Reorder within a day and move between days. |
+| **Budget** | Budget per trip: planned total, paid so far, remaining, and a breakdown by item type. Costs in different currencies are never added together. |
 | **Travel Map** | Mark any country as visited or wishlist. Searchable list on every platform, plus a coloured world map on the web dashboard. |
 | **Share link** | A read-only public page for one trip (title, dates, days and items; no costs or notes). It can be revoked at any time. |
 | **Offline read** | Screens opened while online stay readable offline for 7 days. There is no offline editing. |
@@ -209,7 +209,8 @@ npx -y eas-cli@latest deploy:alias --prod --id <deployment-id> --non-interactive
 - **Days and ordering:** the database owns days (`trips_sync_days` trigger). The app never inserts days. Reordering
   and moving items go through `move_item()`, which renumbers positions; the app applies the same move to its cache
   first for an instant update.
-- **Costs:** every cost in a trip uses the trip's currency. Totals are rounded to cents.
+- **Costs:** every cost (planned and paid) in a trip uses the trip's currency. Totals are rounded to cents. The share
+  link leaves out both.
 - **Guest mode:** a guest is a Supabase anonymous user with a real user ID, so the same RLS policies apply.
   "Save your account" adds an email (confirmed by code) and then a password to that same user, so the trips stay.
   Signing out as a guest loses access for good, which is why guests see "Save account" instead of "Sign out".

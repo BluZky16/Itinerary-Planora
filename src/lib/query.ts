@@ -7,7 +7,7 @@ import { defaultShouldDehydrateQuery, QueryClient } from '@tanstack/react-query'
 export const CACHE_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
 
 // Bump this when the shape of cached data changes (a new field on Trip or Item), so old saved copies are dropped.
-export const CACHE_VERSION = 'v1';
+export const CACHE_VERSION = 'v2';
 
 export const queryClient = new QueryClient({ defaultOptions: { queries: { gcTime: CACHE_MAX_AGE } } });
 

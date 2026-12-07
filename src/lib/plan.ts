@@ -17,7 +17,9 @@ export const dayTotal = (day: Day) => day.items.reduce((sum, i) => sum + (i.cost
 type Costed = Pick<TripCosts, 'days'>;
 const itemsOf = (t: Costed) => t.days.flatMap((d) => d.items);
 // Rounded to cents: 0.1 + 0.2 must equal a 0.3 budget, or "remaining" goes to -5e-17 and reads "over budget".
-export const tripTotal = (t: Costed) => Math.round(itemsOf(t).reduce((sum, i) => sum + (i.cost ?? 0), 0) * 100) / 100;
+// Planned cost by default; 'paid' for what was actually paid.
+export const tripTotal = (t: Costed, key: 'cost' | 'paid' = 'cost') =>
+  Math.round(itemsOf(t).reduce((sum, i) => sum + (i[key] ?? 0), 0) * 100) / 100;
 
 // Planned cost per item type; types with no cost are left out.
 export function costByType(t: Costed): Partial<Record<ItemType, number>> {

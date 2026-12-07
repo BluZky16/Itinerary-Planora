@@ -6,6 +6,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { moveItem, TYPE_LABELS, type Item } from '@/api/items';
 import { deleteTrip, getTripPlan, type Day, type TripPlan } from '@/api/trips';
+import { AttachmentsPanel } from '@/components/attachments-panel';
 import { Button } from '@/components/button';
 import { HeaderButton } from '@/components/header-button';
 import { ScreenState } from '@/components/screen-state';
@@ -105,6 +106,7 @@ export default function TripDetail() {
         variant="ghost"
         onPress={() => exportTripPdf(t).catch((e) => toast(errorMessage(e, 'Could not export the PDF.')))}
       />
+      <AttachmentsPanel tripId={id} />
       <PackingPanel tripId={id} />
       <SplitPanel trip={t} myId={me?.id} />
       <MembersPanel tripId={id} isOwner={isOwner} myId={me?.id} />

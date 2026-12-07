@@ -3,14 +3,14 @@ import { parseItemForm, type ItemFormValues } from './item-form';
 
 const blank: ItemFormValues = {
   type: 'restaurant', title: ' Dinner ', start_time: '', end_time: '',
-  place_name: ' Locavore ', from_place: 'ignored', to_place: 'ignored', notes: '', cost: '', paid: '',
+  place_name: ' Locavore ', from_place: 'ignored', to_place: 'ignored', notes: '', cost: '', paid: '', paid_by: '',
 };
 
 test('valid restaurant: trimmed, empty fields null, transport fields cleared', () => {
   expect(parseItemForm(blank)).toEqual({
     input: {
       type: 'restaurant', title: 'Dinner', start_time: null, end_time: null,
-      place_name: 'Locavore', from_place: null, to_place: null, notes: null, cost: null, paid: null,
+      place_name: 'Locavore', from_place: null, to_place: null, notes: null, cost: null, paid: null, paid_by: null,
     },
   });
 });

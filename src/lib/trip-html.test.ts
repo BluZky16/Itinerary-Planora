@@ -5,7 +5,7 @@ import { tripHtml } from './trip-html';
 
 jest.mock('@/lib/supabase', () => ({ supabase: {} })); // the real client needs native storage
 
-const item = { id: 'i', day_id: 'd1', position: 0, start_time: '09:30:00', end_time: null, from_place: null, to_place: null };
+const item = { id: 'i', day_id: 'd1', position: 0, start_time: '09:30:00', end_time: null, from_place: null, to_place: null, paid_by: null };
 const plan: TripPlan = {
   id: 't', owner_id: 'u', title: 'Bali <script>alert(1)</script>', destination: 'Ubud & Canggu', start_date: '2027-01-10', end_date: '2027-01-11',
   budget: 600, currency: 'USD', share_token: null,

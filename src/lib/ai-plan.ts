@@ -83,6 +83,7 @@ export function validatePlan(raw: unknown): PlanResult {
       notes: text(it.notes, 'notes', MAX_NOTES),
       cost: money(it.cost, 'cost'),
       paid: '', // a proposed plan is not paid yet
+      paid_by: '',
     });
     if (bad) return { error: `${at}: ${bad}` };
     if ('errors' in item) return { error: `${at}: ${Object.values(item.errors)[0] ?? 'not valid.'}` };

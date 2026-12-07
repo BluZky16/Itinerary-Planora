@@ -11,6 +11,7 @@ import { HeaderButton } from '@/components/header-button';
 import { ScreenState } from '@/components/screen-state';
 import { MembersPanel } from '@/components/members-panel';
 import { SharePanel } from '@/components/share-panel';
+import { SplitPanel } from '@/components/split-panel';
 import { toast } from '@/components/toast';
 import { dayTotal, formatCost, formatDay, formatRange, formatTime, moveInPlan, tripTotal } from '@/lib/plan';
 import { errorMessage } from '@/lib/errors';
@@ -103,6 +104,7 @@ export default function TripDetail() {
         variant="ghost"
         onPress={() => exportTripPdf(t).catch((e) => toast(errorMessage(e, 'Could not export the PDF.')))}
       />
+      <SplitPanel trip={t} myId={me?.id} />
       <MembersPanel tripId={id} isOwner={isOwner} myId={me?.id} />
       {isOwner ? (
         <>

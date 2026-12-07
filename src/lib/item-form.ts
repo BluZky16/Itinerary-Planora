@@ -11,6 +11,7 @@ export type ItemFormValues = {
   notes: string;
   cost: string;
   paid: string;
+  paid_by: string; // '' for nobody
 };
 export type ItemFormErrors = Partial<Record<keyof ItemFormValues, string>>;
 
@@ -49,6 +50,7 @@ export function parseItemForm(v: ItemFormValues): { errors: ItemFormErrors } | {
       notes: orNull(v.notes),
       cost: cost ? Number(cost) : null,
       paid: paid ? Number(paid) : null,
+      paid_by: v.paid_by || null,
     },
   };
 }

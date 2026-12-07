@@ -77,6 +77,9 @@ begin
   update public.items set title = 'A item (edited by B)' where title = 'A item';
   get diagnostics n = row_count;
   assert n = 1, 'B can edit items';
+  update public.items set paid_by = '00000000-0000-0000-0000-00000000000b' where title = 'A item (edited by B)';
+  get diagnostics n = row_count;
+  assert n = 1, 'B can set who paid (expense split)';
   perform public.move_item(i_b, d1, 0);
   assert (select position from public.items where id = i_b) = 0, 'B can move items';
   delete from public.items where id = i_b;

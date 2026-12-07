@@ -5,7 +5,7 @@ import type { TripPlan } from '@/api/trips';
 import { costByType, dayTotal, formatCost, formatDay, formatRange, localToday, monthIndex, monthName, moveInPlan, totalsByCurrency, tripDays, tripTotal, upcomingTrip } from './plan';
 
 const item = (id: string, day_id: string, position: number, cost: number | null = null, paid: number | null = null): Item => ({
-  id, day_id, position, cost, paid, type: 'other', title: id,
+  id, day_id, position, cost, paid, paid_by: null, type: 'other', title: id,
   start_time: null, end_time: null, place_name: null, from_place: null, to_place: null, notes: null,
 });
 

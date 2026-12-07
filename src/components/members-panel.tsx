@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { createInvite, getInvite, listPeople, removeMember, revokeInvite } from '@/api/members';
+import { createInvite, getInvite, listPeople, personName, removeMember, revokeInvite } from '@/api/members';
 import { Button } from '@/components/button';
 import { errorMessage } from '@/lib/errors';
 import { queryClient } from '@/lib/query';
@@ -47,7 +47,7 @@ export function MembersPanel({ tripId, isOwner, myId }: { tripId: string; isOwne
       {people.data?.map((p) => (
         <View key={p.user_id} className="min-h-10 flex-row items-center justify-between gap-2">
           <Text className="flex-1 text-base text-base-content">
-            {p.email || 'Guest'}
+            {personName(p)}
             {p.is_owner ? ' (owner)' : ''}
             {p.user_id === myId ? ' (you)' : ''}
           </Text>

@@ -2,6 +2,8 @@ import { supabase } from '@/lib/supabase';
 
 export type Person = { user_id: string; email: string | null; is_owner: boolean }; // email is null for guests
 
+export const personName = (p: Person) => p.email || 'Guest';
+
 // Owner and members of a trip (database function: only for people on that trip).
 export async function listPeople(tripId: string): Promise<Person[]> {
   const { data, error } = await supabase.rpc('trip_people', { p_trip_id: tripId });

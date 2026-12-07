@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 import { deleteItem, getItem, moveItem, updateItem, type ItemInput } from '@/api/items';
+import { listPeople, personName } from '@/api/members';
 import { getTripPlan } from '@/api/trips';
 import { Button } from '@/components/button';
 import { ItemForm } from '@/components/item-form';
@@ -18,6 +19,8 @@ export default function EditItem() {
   const { id, itemId } = useLocalSearchParams<{ id: string; itemId: string }>();
   const item = useQuery({ queryKey: ['trips', id, 'items', itemId], queryFn: () => getItem(itemId) });
   const plan = useQuery({ queryKey: ['trips', id, 'plan'], queryFn: () => getTripPlan(id) });
+  const people = useQuery({ queryKey: ['trips', id, 'people'], queryFn: () => listPeople(id) });
+  const payers = people.data?.map((p) => ({ value: p.user_id, label: personName(p) }));
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -62,6 +65,7 @@ export default function EditItem() {
           options: days.map((d, n) => ({ value: d.id, label: `Day ${n + 1} · ${formatDay(d.date)}` })),
           initial: item.data.day_id,
         }}
+        people={payers}
         submitLabel="Save changes"
         onSubmit={save}
       />

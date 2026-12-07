@@ -25,12 +25,13 @@ export type Item = {
   notes: string | null;
   cost: number | null; // planned
   paid: number | null; // actually paid, same currency
+  paid_by: string | null; // user id of who paid, for the expense split
 };
 
 export type ItemInput = Omit<Item, 'id' | 'day_id' | 'position'>;
 
 export const ITEM_COLUMNS =
-  'id, day_id, position, type, title, start_time, end_time, place_name, from_place, to_place, notes, cost, paid';
+  'id, day_id, position, type, title, start_time, end_time, place_name, from_place, to_place, notes, cost, paid, paid_by';
 
 export async function getItem(id: string): Promise<Item> {
   const { data, error } = await supabase.from('items').select(ITEM_COLUMNS).eq('id', id).single();

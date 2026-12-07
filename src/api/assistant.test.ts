@@ -10,7 +10,7 @@ jest.mock('./trips', () => ({ createTrip: jest.fn(), deleteTrip: jest.fn(), getT
 jest.mock('@/lib/supabase', () => ({ supabase: {} })); // the real client needs the .env keys
 
 const item = (title: string) => ({
-  type: 'other' as const, title, start_time: null, end_time: null, place_name: null, from_place: null, to_place: null, notes: null, cost: null, paid: null,
+  type: 'other' as const, title, start_time: null, end_time: null, place_name: null, from_place: null, to_place: null, notes: null, cost: null, paid: null, paid_by: null,
 });
 const [a, b, c] = [item('a'), item('b'), item('c')];
 const plan: AiPlan = {

@@ -16,11 +16,13 @@ type Props = {
   initial?: ItemInput;
   // Shown only when editing, to move the item to another day.
   days?: { options: { value: string; label: string }[]; initial: string };
+  // The trip's people, for "Paid by". Hidden when only one person is on the trip.
+  people?: { value: string; label: string }[];
   submitLabel: string;
   onSubmit: (input: ItemInput, dayId?: string) => Promise<unknown>;
 };
 
-export function ItemForm({ initial, days, submitLabel, onSubmit }: Props) {
+export function ItemForm({ initial, days, people, submitLabel, onSubmit }: Props) {
   const [values, setValues] = useState<ItemFormValues>({
     type: initial?.type ?? 'attraction',
     title: initial?.title ?? '',
@@ -32,13 +34,14 @@ export function ItemForm({ initial, days, submitLabel, onSubmit }: Props) {
     notes: initial?.notes ?? '',
     cost: initial?.cost != null ? String(initial.cost) : '',
     paid: initial?.paid != null ? String(initial.paid) : '',
+    paid_by: initial?.paid_by ?? '',
   });
   const [dayId, setDayId] = useState(days?.initial);
   const [errors, setErrors] = useState<ItemFormErrors>({});
   const [saveError, setSaveError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const field = (key: Exclude<keyof ItemFormValues, 'type'>) => ({
+  const field = (key: Exclude<keyof ItemFormValues, 'type' | 'paid_by'>) => ({
     value: values[key],
     onChangeText: (text: string) => setValues((v) => ({ ...v, [key]: text })),
     error: errors[key],
@@ -96,6 +99,14 @@ export function ItemForm({ initial, days, submitLabel, onSubmit }: Props) {
           <Input label="Paid (optional)" placeholder="0" keyboardType="decimal-pad" {...field('paid')} />
         </View>
       </View>
+      {people && people.length > 1 ? (
+        <Chips
+          label="Paid by"
+          options={[{ value: '', label: 'Nobody yet' }, ...people]}
+          value={values.paid_by}
+          onChange={(paid_by) => setValues((v) => ({ ...v, paid_by }))}
+        />
+      ) : null}
       <Input label="Notes (optional)" multiline textAlignVertical="top" style={{ minHeight: 80 }} {...field('notes')} />
       {days && dayId ? <Chips label="Day" options={days.options} value={dayId} onChange={setDayId} /> : null}
       {saveError ? <Text className="text-sm text-error">{saveError}</Text> : null}

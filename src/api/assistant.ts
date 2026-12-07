@@ -101,7 +101,9 @@ export async function parseTicket(text: string, trip: TripPlan): Promise<{ reply
   if (!data || typeof data !== 'object' || typeof data.reply !== 'string') throw new Error('The assistant sent an unexpected reply.');
   const result = validateParsed(data.items ?? [], trip);
   if ('error' in result) throw new Error(`I could not use that: ${result.error}`);
-  return { reply: data.reply, items: result.items };
+  // A trip with no currency has no unit for a cost: the price stays in the notes only.
+  const items = trip.currency ? result.items : result.items.map((i) => ({ ...i, input: { ...i.input, cost: null } }));
+  return { reply: data.reply, items };
 }
 
 // Adds items at the end of their days, in order.

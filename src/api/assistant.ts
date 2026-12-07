@@ -1,6 +1,6 @@
-import { createItem, deleteItem, moveItem, updateItem } from '@/api/items';
+import { createItem, deleteItem, moveItem, updateItem, type ItemInput } from '@/api/items';
 import { createTrip, deleteTrip, getTripPlan, type Trip, type TripPlan } from '@/api/trips';
-import type { EditSteps } from '@/lib/ai-edit';
+import { timeSlot, type EditSteps } from '@/lib/ai-edit';
 import { validateEdit, validateParsed, validatePlan, type AiItem, type AiPlan } from '@/lib/ai-plan';
 import { localToday } from '@/lib/plan';
 import { supabase } from '@/lib/supabase';
@@ -51,8 +51,12 @@ export async function createFromPlan({ trip, items }: AiPlan): Promise<Trip> {
   const created = await createTrip(trip);
   try {
     const { days } = await getTripPlan(created.id);
-    const next = days.map(() => 0);
-    await Promise.all(items.map(({ day, input }) => createItem(days[day - 1].id, next[day - 1]++, input)));
+    const order = days.map((): ItemInput[] => []); // each day's items, by start time
+    for (const { day, input } of items) {
+      const list = order[day - 1];
+      list.splice(timeSlot(list.map((i) => i.start_time), input.start_time), 0, input);
+    }
+    await Promise.all(order.flatMap((list, d) => list.map((input, n) => createItem(days[d].id, n, input))));
   } catch (e) {
     await deleteTrip(created.id).catch(() => undefined);
     throw e;
@@ -106,10 +110,15 @@ export async function parseTicket(text: string, trip: TripPlan): Promise<{ reply
   return { reply: data.reply, items };
 }
 
-// Adds items at the end of their days, in order.
+// Adds items to their days by start time. Saved positions can have gaps, so `move_item` places each one.
 export async function addItems(trip: TripPlan, items: AiItem[]): Promise<void> {
-  const next = trip.days.map((d) => d.items.length);
-  for (const { day, input } of items) await createItem(trip.days[day - 1].id, next[day - 1]++, input);
+  const times = trip.days.map((d) => d.items.map((i) => i.start_time));
+  for (const { day, input } of items) {
+    const dayId = trip.days[day - 1].id;
+    const index = timeSlot(times[day - 1], input.start_time);
+    times[day - 1].splice(index, 0, input.start_time);
+    await moveItem(await createItem(dayId, 10_000, input), dayId, index); // created last; the move puts it in place
+  }
 }
 
 // shortcut: steps run one by one, not in one transaction, so a failure part-way leaves some changes saved
@@ -118,11 +127,7 @@ export async function applyEdit(steps: EditSteps): Promise<void> {
   for (const r of steps.remove) await deleteItem(r.id);
   for (const u of steps.update) {
     await updateItem(u.id, u.input);
-    if (u.moveTo) await moveItem(u.id, u.moveTo, 10_000); // the database clamps this to the end of the day
+    if (u.place) await moveItem(u.id, u.place.dayId, u.place.index);
   }
-  const added = new Map<string, number>();
-  for (const c of steps.create) {
-    added.set(c.dayId, (added.get(c.dayId) ?? 0) + 1);
-    await createItem(c.dayId, 10_000 + added.get(c.dayId)!, c.input); // after the others; the next move renumbers
-  }
+  for (const c of steps.create) await moveItem(await createItem(c.dayId, 10_000, c.input), c.dayId, c.index);
 }

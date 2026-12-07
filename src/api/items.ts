@@ -39,9 +39,10 @@ export async function getItem(id: string): Promise<Item> {
   return data;
 }
 
-export async function createItem(dayId: string, position: number, input: ItemInput): Promise<void> {
-  const { error } = await supabase.from('items').insert({ ...input, day_id: dayId, position });
+export async function createItem(dayId: string, position: number, input: ItemInput): Promise<string> {
+  const { data, error } = await supabase.from('items').insert({ ...input, day_id: dayId, position }).select('id').single();
   if (error) throw error;
+  return data.id;
 }
 
 export async function updateItem(id: string, input: ItemInput): Promise<void> {

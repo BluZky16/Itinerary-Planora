@@ -4,8 +4,9 @@ import { Platform, Share } from 'react-native';
 const WEB_URL = 'https://bluzky-itinerary.expo.app';
 
 // On web, the current origin, so local dev links point at the local server.
-export const shareUrl = (token: string) =>
-  `${Platform.OS === 'web' ? window.location.origin : WEB_URL}/share/${token}`;
+const appUrl = (path: string) => `${Platform.OS === 'web' ? window.location.origin : WEB_URL}${path}`;
+export const shareUrl = (token: string) => appUrl(`/share/${token}`);
+export const inviteUrl = (token: string) => appUrl(`/join/${token}`);
 
 // Copies on web; opens the system share sheet on phones. Returns what happened, for the button label.
 export async function copyOrShare(url: string): Promise<'copied' | 'shared'> {

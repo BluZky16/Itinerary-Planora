@@ -7,7 +7,7 @@ jest.mock('@/lib/supabase', () => ({ supabase: {} })); // the real client needs 
 
 const item = { id: 'i', day_id: 'd1', position: 0, start_time: '09:30:00', end_time: null, from_place: null, to_place: null };
 const plan: TripPlan = {
-  id: 't', title: 'Bali <script>alert(1)</script>', destination: 'Ubud & Canggu', start_date: '2027-01-10', end_date: '2027-01-11',
+  id: 't', owner_id: 'u', title: 'Bali <script>alert(1)</script>', destination: 'Ubud & Canggu', start_date: '2027-01-10', end_date: '2027-01-11',
   budget: 600, currency: 'USD', share_token: null,
   days: [
     { id: 'd1', date: '2027-01-10', items: [{ ...item, type: 'lodging', title: 'Hotel "Ubud"', place_name: 'Jl. <b>', notes: 'code 123', cost: 300, paid: 100 }] },

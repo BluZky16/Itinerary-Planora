@@ -9,12 +9,14 @@ import { deleteTrip, getTripPlan, type Day, type TripPlan } from '@/api/trips';
 import { Button } from '@/components/button';
 import { HeaderButton } from '@/components/header-button';
 import { ScreenState } from '@/components/screen-state';
+import { MembersPanel } from '@/components/members-panel';
 import { SharePanel } from '@/components/share-panel';
 import { toast } from '@/components/toast';
 import { dayTotal, formatCost, formatDay, formatRange, formatTime, moveInPlan, tripTotal } from '@/lib/plan';
 import { errorMessage } from '@/lib/errors';
 import { exportTripPdf } from '@/lib/export-pdf';
 import { queryClient } from '@/lib/query';
+import { useUser } from '@/lib/session';
 
 type Move = { itemId: string; dayId: string; index: number };
 
@@ -22,6 +24,7 @@ export default function TripDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const key = ['trips', id, 'plan'];
   const plan = useQuery({ queryKey: key, queryFn: () => getTripPlan(id) });
+  const me = useUser();
 
   // Reorder shows at once, then the database confirms; on failure the old order comes back.
   const move = useMutation({
@@ -45,6 +48,7 @@ export default function TripDetail() {
 
   if (!plan.data) return <ScreenState error={plan.error} onRetry={() => plan.refetch()} />;
   const t = plan.data;
+  const isOwner = t.owner_id === me?.id;
 
   async function remove() {
     if (!confirming) return setConfirming(true);
@@ -67,9 +71,10 @@ export default function TripDetail() {
       <Stack.Screen
         options={{
           title: t.title,
-          headerRight: () => (
-            <HeaderButton label="Edit" onPress={() => router.push({ pathname: '/trip/[id]/edit', params: { id } })} />
-          ),
+          // Trip details are the owner's; members edit the plan only.
+          headerRight: isOwner
+            ? () => <HeaderButton label="Edit" onPress={() => router.push({ pathname: '/trip/[id]/edit', params: { id } })} />
+            : undefined,
         }}
       />
       <Head>
@@ -98,14 +103,19 @@ export default function TripDetail() {
         variant="ghost"
         onPress={() => exportTripPdf(t).catch((e) => toast(errorMessage(e, 'Could not export the PDF.')))}
       />
-      <SharePanel tripId={id} token={t.share_token} />
-      {deleteError ? <Text className="text-sm text-error">{deleteError}</Text> : null}
-      <Button
-        title={confirming ? 'Confirm: delete this trip' : 'Delete trip'}
-        variant="danger"
-        loading={deleting}
-        onPress={remove}
-      />
+      <MembersPanel tripId={id} isOwner={isOwner} myId={me?.id} />
+      {isOwner ? (
+        <>
+          <SharePanel tripId={id} token={t.share_token} />
+          {deleteError ? <Text className="text-sm text-error">{deleteError}</Text> : null}
+          <Button
+            title={confirming ? 'Confirm: delete this trip' : 'Delete trip'}
+            variant="danger"
+            loading={deleting}
+            onPress={remove}
+          />
+        </>
+      ) : null}
     </ScrollView>
   );
 }

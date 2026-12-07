@@ -6,9 +6,11 @@ import { listTrips } from '@/api/trips';
 import { Button } from '@/components/button';
 import { ScreenState } from '@/components/screen-state';
 import { formatRange } from '@/lib/plan';
+import { useUser } from '@/lib/session';
 
 export default function Itineraries() {
   const trips = useQuery({ queryKey: ['trips'], queryFn: listTrips });
+  const me = useUser();
 
   if (!trips.data) return <ScreenState error={trips.error} onRetry={() => trips.refetch()} />;
 
@@ -35,6 +37,7 @@ export default function Itineraries() {
             onPress={() => router.push({ pathname: '/trip/[id]', params: { id: item.id } })}
             className="gap-1 rounded-3xl border border-base-300 bg-base-100 p-4">
             <Text className="font-display text-2xl text-primary">{item.title}</Text>
+            {me && item.owner_id !== me.id ? <Text className="text-sm text-base-content opacity-70">Shared with you</Text> : null}
             {item.destination ? <Text className="text-base text-base-content">{item.destination}</Text> : null}
             <Text className="text-sm text-base-content opacity-70">
               {formatRange(item.start_date, item.end_date)}

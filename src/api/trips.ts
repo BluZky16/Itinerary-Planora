@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 
 export type Trip = {
   id: string;
+  owner_id: string; // members (v2 collaborators) see trips they do not own
   title: string;
   destination: string | null;
   start_date: string; // YYYY-MM-DD, trip-local
@@ -12,9 +13,9 @@ export type Trip = {
   share_token: string | null; // set while the read-only link is on
 };
 
-export type TripInput = Omit<Trip, 'id' | 'share_token'>;
+export type TripInput = Omit<Trip, 'id' | 'owner_id' | 'share_token'>;
 
-const COLUMNS = 'id, title, destination, start_date, end_date, budget, currency, share_token';
+const COLUMNS = 'id, owner_id, title, destination, start_date, end_date, budget, currency, share_token';
 
 // Every trip with just the item types and costs, for the Budget and Dashboard screens.
 export type TripCosts = Trip & { days: { items: { type: ItemType; cost: number | null; paid: number | null }[] }[] };

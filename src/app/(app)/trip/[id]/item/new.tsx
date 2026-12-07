@@ -10,6 +10,7 @@ import { ScreenState } from '@/components/screen-state';
 import { toast } from '@/components/toast';
 import { goBackOr } from '@/lib/nav';
 import { QUEUED_MESSAGE, saveNewItem } from '@/lib/offline';
+import { timeSlot } from '@/lib/plan';
 
 export default function NewItem() {
   const { id, dayId } = useLocalSearchParams<{ id: string; dayId: string }>();
@@ -22,8 +23,9 @@ export default function NewItem() {
   if (!day) return <ScreenState error={new Error('This day is no longer part of the trip.')} />;
 
   async function save(input: ItemInput) {
-    // New items go to the end of the day. Saving also refreshes Budget and Dashboard costs.
-    const r = await saveNewItem(id, { dayId, position: day!.items.length, input });
+    // New items go in by start time. Saving also refreshes Budget and Dashboard costs.
+    const index = timeSlot(day!.items.map((i) => i.start_time), input.start_time);
+    const r = await saveNewItem(id, { dayId, index, input });
     goBackOr({ pathname: '/trip/[id]', params: { id } });
     toast(r === 'saved' ? 'Added to the plan.' : QUEUED_MESSAGE);
   }

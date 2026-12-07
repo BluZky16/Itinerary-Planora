@@ -12,7 +12,7 @@ import { ScreenState } from '@/components/screen-state';
 import { toast } from '@/components/toast';
 import { errorMessage } from '@/lib/errors';
 import { goBackOr } from '@/lib/nav';
-import { formatDay } from '@/lib/plan';
+import { formatDay, timeSlot } from '@/lib/plan';
 import { QUEUED_MESSAGE, removeItem, saveItem } from '@/lib/offline';
 import { queryClient } from '@/lib/query';
 
@@ -47,8 +47,12 @@ export default function EditItem() {
     const moving = target && target.id !== item.data!.day_id;
     if (moving && !onlineManager.isOnline()) throw new Error('Moving to another day needs a connection.');
     const r = await saveItem(id, { id: itemId, input });
-    if (moving) {
-      await moveItem(itemId, target.id, target.items.length);
+    // A new day or time puts it in by start time. Offline the time is saved and the order stays.
+    const day = target ?? days.find((d) => d.id === item.data!.day_id);
+    const retimed = item.data!.start_time?.slice(0, 5) !== input.start_time?.slice(0, 5);
+    if (day && r === 'saved' && (moving || retimed)) {
+      const others = day.items.filter((i) => i.id !== itemId);
+      await moveItem(itemId, day.id, timeSlot(others.map((i) => i.start_time), input.start_time));
       await queryClient.invalidateQueries({ queryKey: ['trips'] });
     }
     done(r, 'Changes saved.');

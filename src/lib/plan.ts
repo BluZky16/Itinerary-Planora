@@ -1,6 +1,14 @@
 import type { ItemType } from '@/api/items';
 import type { Day, TripCosts, TripPlan, Trip } from '@/api/trips';
 
+// Where an item that starts at `time` goes in a day: before the first item that starts later.
+// An item without a time goes last; items without a time are skipped when comparing.
+export function timeSlot(times: (string | null)[], time: string | null): number {
+  if (!time) return times.length;
+  const i = times.findIndex((t) => t !== null && t.slice(0, 5) > time.slice(0, 5)); // Postgres times have seconds
+  return i < 0 ? times.length : i;
+}
+
 // Same result as the move_item database function, for an instant (optimistic) update.
 export function moveInPlan(plan: TripPlan, itemId: string, dayId: string, index: number): TripPlan {
   const item = plan.days.flatMap((d) => d.items).find((i) => i.id === itemId);

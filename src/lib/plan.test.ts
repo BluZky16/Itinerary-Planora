@@ -2,7 +2,7 @@
 import type { Item } from '@/api/items';
 import type { TripPlan } from '@/api/trips';
 
-import { costByType, dayTotal, formatCost, formatDay, formatRange, localToday, monthIndex, monthName, moveInPlan, totalsByCurrency, tripDays, tripTotal, upcomingTrip } from './plan';
+import { costByType, dayTotal, formatCost, formatDay, formatRange, localToday, monthIndex, monthName, moveInPlan, timeSlot, totalsByCurrency, tripDays, tripTotal, upcomingTrip } from './plan';
 
 const item = (id: string, day_id: string, position: number, cost: number | null = null, paid: number | null = null): Item => ({
   id, day_id, position, cost, paid, paid_by: null, type: 'other', title: id,
@@ -102,4 +102,12 @@ test('tripDays counts both ends, across months and DST changes', () => {
 test('monthIndex is continuous across years', () => {
   expect(monthIndex('2027-01-02') - monthIndex('2026-12-24')).toBe(1);
   expect(monthName(monthIndex('2026-05-10'))).toBe('May');
+});
+
+test('timeSlot: before the first later item; no time goes last; untimed items are skipped', () => {
+  expect(timeSlot(['08:00:00', null, '19:00:00'], '12:30')).toBe(2);
+  expect(timeSlot(['08:00:00', '19:00:00'], '07:00')).toBe(0);
+  expect(timeSlot(['08:00:00', '19:00:00'], '19:00')).toBe(2); // same time: after
+  expect(timeSlot(['08:00:00'], null)).toBe(1);
+  expect(timeSlot([], '10:00')).toBe(0);
 });

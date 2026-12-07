@@ -2,6 +2,7 @@ import type { Item, ItemInput } from '@/api/items';
 import type { Day } from '@/api/trips';
 
 import type { AiItem } from './ai-plan';
+import { timeSlot } from './plan';
 
 // index: place in the day, by start time, counted among the day's other items (as `move_item` counts).
 export type EditSteps = {
@@ -10,14 +11,6 @@ export type EditSteps = {
   update: { id: string; input: ItemInput; moveTo: string | null; place: { dayId: string; index: number } | null }[];
   remove: Item[];
 };
-
-// Where an item that starts at `time` goes in a day: before the first item that starts later.
-// An item without a time goes last; items without a time are skipped when comparing.
-export function timeSlot(times: (string | null)[], time: string | null): number {
-  if (!time) return times.length;
-  const i = times.findIndex((t) => t !== null && t.slice(0, 5) > time.slice(0, 5)); // Postgres times have seconds
-  return i < 0 ? times.length : i;
-}
 
 // Fields the assistant may change. What was paid and by whom always stays as the people on the trip set it.
 const FIELDS = ['type', 'title', 'start_time', 'end_time', 'place_name', 'from_place', 'to_place', 'notes', 'cost'] as const;

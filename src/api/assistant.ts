@@ -1,8 +1,8 @@
 import { createItem, deleteItem, moveItem, updateItem, type ItemInput } from '@/api/items';
 import { createTrip, deleteTrip, getTripPlan, type Trip, type TripPlan } from '@/api/trips';
-import { timeSlot, type EditSteps } from '@/lib/ai-edit';
+import type { EditSteps } from '@/lib/ai-edit';
 import { validateEdit, validateParsed, validatePlan, type AiItem, type AiPlan } from '@/lib/ai-plan';
-import { localToday } from '@/lib/plan';
+import { localToday, timeSlot } from '@/lib/plan';
 import { supabase } from '@/lib/supabase';
 
 export type ChatMessage = { role: 'user' | 'assistant'; text: string; rawPlan?: unknown };

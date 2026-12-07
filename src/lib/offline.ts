@@ -1,6 +1,6 @@
 import { MutationObserver, onlineManager } from '@tanstack/react-query';
 
-import { createItem, deleteItem, updateItem, type Item, type ItemInput } from '@/api/items';
+import { createItem, deleteItem, moveItem, updateItem, type Item, type ItemInput } from '@/api/items';
 import type { Day, TripPlan } from '@/api/trips';
 import { queryClient } from '@/lib/query';
 
@@ -10,13 +10,14 @@ import { queryClient } from '@/lib/query';
 // shortcut: on phones TanStack only knows it is offline with a network-status package hooked into onlineManager
 // (@react-native-community/netinfo); until that is added, offline saves on phones fail with an error instead.
 
-type Create = { dayId: string; position: number; input: ItemInput };
+type Create = { dayId: string; index: number; input: ItemInput }; // index: its place in the day, by start time
 type Update = { id: string; input: ItemInput };
 
 const refresh = () => queryClient.invalidateQueries({ queryKey: ['trips'] });
 // Keyed defaults: a queued change restored after a restart still knows what to run.
 queryClient.setMutationDefaults(['items', 'create'], {
-  mutationFn: (v: Create) => createItem(v.dayId, v.position, v.input),
+  // Created last, then placed: saved positions can have gaps, and move_item renumbers the day.
+  mutationFn: async (v: Create) => moveItem(await createItem(v.dayId, 10_000, v.input), v.dayId, v.index),
   onSettled: refresh,
 });
 queryClient.setMutationDefaults(['items', 'update'], { mutationFn: (v: Update) => updateItem(v.id, v.input), onSettled: refresh });
@@ -46,7 +47,9 @@ export const saveNewItem = (tripId: string, v: Create) =>
   run('create', v, () =>
     patchDays(tripId, (days) =>
       days.map((d) =>
-        d.id === v.dayId ? { ...d, items: [...d.items, { ...v.input, id: `local-${Date.now()}`, day_id: v.dayId, position: v.position }] } : d,
+        d.id === v.dayId
+          ? { ...d, items: [...d.items.slice(0, v.index), { ...v.input, id: `local-${Date.now()}`, day_id: v.dayId, position: v.index }, ...d.items.slice(v.index)] }
+          : d,
       ),
     ),
   );

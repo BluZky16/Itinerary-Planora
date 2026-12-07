@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 import type { Item, ItemInput } from '@/api/items';
 
-import { planEdit, timeSlot } from './ai-edit';
+import { planEdit } from './ai-edit';
 
 const item = (id: string, day_id: string, extra: Partial<Item> = {}): Item => ({
   id, day_id, position: 0, type: 'other', title: id, start_time: null, end_time: null, place_name: null,
@@ -39,14 +39,6 @@ test('creates, updates, moves and removes only what changed; keeps paid info', (
 test('an update keeps what was paid and by whom', () => {
   const steps = planEdit(days, [{ day: 1, id: 'keep', input: input(keep, { title: 'Renamed' }) }]);
   expect(steps.update[0].input).toMatchObject({ title: 'Renamed', paid: 50, paid_by: 'u1' });
-});
-
-test('timeSlot: before the first later item; no time goes last; untimed items are skipped', () => {
-  expect(timeSlot(['08:00:00', null, '19:00:00'], '12:30')).toBe(2);
-  expect(timeSlot(['08:00:00', '19:00:00'], '07:00')).toBe(0);
-  expect(timeSlot(['08:00:00', '19:00:00'], '19:00')).toBe(2); // same time: after
-  expect(timeSlot(['08:00:00'], null)).toBe(1);
-  expect(timeSlot([], '10:00')).toBe(0);
 });
 
 test('new items and items whose time or day changes go in by start time', () => {
